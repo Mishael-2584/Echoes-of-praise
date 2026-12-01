@@ -5,7 +5,6 @@ import { Loader } from "../components/Loader";
 import { TestimonialsSlider } from "../components/TestimonialsSlider";
 import { FundProgressSlide } from "../components/FundProgressSlide";
 import { HeroShowcase } from "../components/HeroShowcase";
-import { Countdown } from "../components/Countdown";
 import { Marquee } from "../components/Marquee";
 import { PosterCarousel, type Poster } from "../components/PosterCarousel";
 import { PromoReels } from "../components/PromoReels";
@@ -21,8 +20,6 @@ import {
 import {
   fetchEvents,
   fetchFundraisers,
-  formatEventDate,
-  formatEventTime,
   isUpcoming,
 } from "../lib/api";
 import { useCachedResource } from "../lib/useCachedResource";
@@ -48,16 +45,14 @@ function pickFunds(funds: Fundraiser[]) {
   return { ann, campaign };
 }
 
-const concertStartsAt = "2026-11-29T14:00:00+03:00";
-
 const tickerItems = [
+  "Thank you, Nakuru",
   "Praise Amplified",
-  "ONE Concert",
-  "29 November · 2 PM",
+  "ONE Concert · 29 November 2026",
   "Crater SDA Church, Nakuru",
-  "Free entry · All are welcome",
   "The Cenacle Ministry · Uganda",
   "Abide · Nairobi",
+  "The fundraiser is still open",
 ];
 
 const concertPosters: Poster[] = [
@@ -105,7 +100,6 @@ export function HomePage() {
     ? pickFunds(fundsQ.data)
     : { ann: null, campaign: null };
 
-  const isOneConcert = featured?.slug === oneConcert.slug;
   const ticketsReady = (featured?.ticket_tiers?.length ?? 0) > 0;
 
   return (
@@ -127,18 +121,15 @@ export function HomePage() {
           sacred harmony for concerts, worship, and evangelism.
         </p>
         <div className="hero-actions reveal reveal-delay-4">
-          <a href="#one-concert" className="btn btn-gold xp-sheen">
-            ONE Concert · Nov 29
-          </a>
+          <Link to="/give" className="btn btn-gold xp-sheen">
+            Give to the fund
+          </Link>
           <a href="#promos" className="btn btn-outline">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden>
               <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />
             </svg>
             Watch the promos
           </a>
-        </div>
-        <div className="xp-hero-countdown reveal reveal-delay-4">
-          <Countdown target={concertStartsAt} label="Praise Amplified begins in" />
         </div>
       </HeroShowcase>
 
@@ -148,18 +139,18 @@ export function HomePage() {
         <div className="container">
           <div className="one-concert-layout">
             <InView className="one-concert-intro">
-              <span className="section-label">Upcoming · Featured</span>
+              <span className="section-label">Held 29 November · Thank you</span>
               <p className="one-concert-badge">{oneConcert.anniversary}</p>
-              <h2 className="section-title">
-                {isOneConcert ? featured!.title : oneConcert.title}
-              </h2>
+              <h2 className="section-title">{oneConcert.title}</h2>
               <p className="one-theme">
                 Theme: <em>{oneConcert.theme}</em>
               </p>
               <p className="section-lead">
-                {isOneConcert
-                  ? featured!.description
-                  : "Celebrate one year of ministry with Praise Amplified at Crater SDA Church, Nakuru. Guests include The Cenacle Ministry (Uganda) and Abide (Nairobi). Admission is free."}
+                Thank you to everyone who joined us at Crater SDA Church,
+                Nakuru, to celebrate one year of ministry with The Cenacle
+                Ministry (Uganda) and Abide (Nairobi). The anniversary
+                fundraiser is still open: every gift goes toward a sound system
+                and instruments for the ministry.
               </p>
             </InView>
             <InView className="xp-concert-posters" delay={80}>
@@ -169,35 +160,25 @@ export function HomePage() {
 
           <InView className="one-concert-details" delay={80}>
             <div className="one-detail">
-              <strong>When</strong>
-              <span>
-                {isOneConcert
-                  ? `${formatEventDate(featured!.starts_at)} · ${formatEventTime(featured!.starts_at)}`
-                  : `${oneConcert.dateLabel} · ${oneConcert.timeLabel}`}
-              </span>
+              <strong>Held</strong>
+              <span>{oneConcert.dateLabel}</span>
             </div>
             <div className="one-detail">
               <strong>Where</strong>
-              <span>
-                {isOneConcert
-                  ? [featured!.venue, featured!.city].filter(Boolean).join(", ")
-                  : oneConcert.venue}
-              </span>
+              <span>{oneConcert.venue}</span>
             </div>
             <div className="one-detail">
-              <strong>Tickets</strong>
-              <span>
-                {featured?.is_free ? "Free admission" : oneConcert.ticketsNote}
-              </span>
+              <strong>Fundraiser</strong>
+              <span>Still open · Goal KSh 3,000,000</span>
             </div>
           </InView>
 
           <div className="xp-promos" id="promos">
             <InView className="xp-promos-head">
               <span className="section-label">Watch &amp; share</span>
-              <h3 className="xp-promos-title">The road to Praise Amplified</h3>
+              <h3 className="xp-promos-title">Relive Praise Amplified</h3>
               <p>
-                Tap a clip to watch with sound. Share them and bring a friend.
+                Tap a clip to watch with sound, and share them with a friend.
               </p>
             </InView>
             <InView delay={80}>
@@ -218,7 +199,7 @@ export function HomePage() {
                   </div>
                   <div className="one-fund-actions">
                     <Link to="/give" className="btn btn-gold">
-                      Support the concert
+                      Give to the fund
                     </Link>
                     <Link
                       to={featured ? `/events/${featured.slug}` : "/events"}
