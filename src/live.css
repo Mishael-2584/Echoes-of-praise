@@ -1,0 +1,308 @@
+/* Full-screen fundraiser tally (/live) for a projector or TV. */
+.live-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1rem, 3vh, 2.5rem);
+  padding: clamp(1rem, 3vh, 2.5rem) clamp(1rem, 4vw, 4rem);
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 10%, rgba(36, 122, 96, 0.35), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 90% 90%, rgba(205, 177, 103, 0.14), transparent 70%),
+    var(--ink);
+  color: var(--mist);
+  font-family: var(--font-body);
+  overflow: hidden;
+}
+
+.live-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.live-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.live-brand img {
+  width: clamp(44px, 5vw, 64px);
+  height: auto;
+}
+
+.live-brand strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 2vw, 1.6rem);
+  font-weight: 500;
+  color: var(--white);
+}
+
+.live-brand span {
+  font-size: clamp(0.72rem, 1vw, 0.9rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.live-top-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  font-size: 0.8rem;
+  color: var(--mist-muted);
+}
+
+.live-pill-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mist-muted);
+}
+
+.live-pill.is-on {
+  color: var(--white);
+  border-color: rgba(228, 92, 74, 0.6);
+}
+
+.live-pill.is-on .live-pill-dot {
+  background: #e45c4a;
+  animation: live-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes live-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(228, 92, 74, 0.6); }
+  50% { box-shadow: 0 0 0 7px rgba(228, 92, 74, 0); }
+}
+
+.live-full-btn {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--gold);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.live-full-btn:hover {
+  background: rgba(205, 177, 103, 0.1);
+}
+
+.live-main > * {
+  min-width: 0;
+}
+
+.live-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 4vw, 4rem);
+  align-items: center;
+  min-height: 0;
+}
+
+.live-label {
+  margin: 0;
+  font-size: clamp(0.85rem, 1.4vw, 1.2rem);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--mist-muted);
+}
+
+.live-amount {
+  margin: 0.25rem 0 clamp(1rem, 3vh, 2rem);
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 9vw, 9rem);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 10px 60px rgba(205, 177, 103, 0.25);
+}
+
+.live-bar {
+  height: clamp(16px, 2.6vh, 28px);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.live-bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--gold-dim), var(--gold-bright));
+  box-shadow: 0 0 24px rgba(228, 203, 126, 0.45);
+  transition: width 0.4s var(--ease);
+}
+
+.live-goal {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 0.75rem;
+  font-size: clamp(0.95rem, 1.8vw, 1.6rem);
+  color: var(--mist);
+}
+
+.live-goal strong {
+  color: var(--white);
+}
+
+.live-tagline {
+  margin: clamp(1rem, 3vh, 2rem) 0 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1rem, 2vw, 1.6rem);
+  color: var(--gold);
+}
+
+.live-feed {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--glass);
+  box-shadow: var(--highlight), var(--shadow-md);
+}
+
+.live-feed h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(0.8rem, 1.2vw, 1rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 500;
+}
+
+.live-feed ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.live-feed li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "name amount" "time amount";
+  column-gap: 1rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius-sm);
+  border-bottom: 1px solid var(--line);
+}
+
+.live-feed li.is-new {
+  animation: live-gift-in 2.4s var(--ease-out);
+}
+
+@keyframes live-gift-in {
+  0% { opacity: 0; transform: translateY(-10px); background: rgba(205, 177, 103, 0.35); }
+  20% { opacity: 1; transform: none; background: rgba(205, 177, 103, 0.3); }
+  100% { background: transparent; }
+}
+
+.live-gift-name {
+  grid-area: name;
+  font-size: clamp(1rem, 1.6vw, 1.35rem);
+  color: var(--white);
+}
+
+.live-gift-amount {
+  grid-area: amount;
+  align-self: center;
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 2vw, 1.7rem);
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+.live-gift-time {
+  grid-area: time;
+  font-size: 0.8rem;
+  color: var(--mist-muted);
+}
+
+.live-feed-empty {
+  margin: 0;
+  color: var(--mist-muted);
+  font-size: clamp(0.95rem, 1.4vw, 1.2rem);
+}
+
+.live-give {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.6rem clamp(1rem, 3vw, 2.5rem);
+  padding: clamp(0.75rem, 2vh, 1.25rem) 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: rgba(30, 94, 74, 0.35);
+  font-size: clamp(1rem, 2vw, 1.7rem);
+}
+
+.live-give strong {
+  font-family: var(--font-display);
+  color: var(--gold-bright);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.live-give-brand {
+  font-weight: 600;
+  color: #6cc04a;
+  letter-spacing: 0.04em;
+}
+
+.live-give-site {
+  color: var(--mist-muted);
+  font-size: 0.75em;
+}
+
+@media (max-width: 760px) {
+  .live-screen {
+    overflow: visible;
+  }
+
+  .live-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .live-amount {
+    font-size: clamp(2.4rem, 14vw, 4rem);
+  }
+
+  .live-top-right {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-feed li.is-new,
+  .live-pill.is-on .live-pill-dot {
+    animation: none;
+  }
+}

@@ -21,6 +21,7 @@ import { EventsPage } from "./pages/EventsPage";
 import { GalleryPage } from "./pages/GalleryPage";
 import { GivePage } from "./pages/GivePage";
 import { HomePage } from "./pages/HomePage";
+import { LivePage } from "./pages/LivePage";
 import { MembersPage } from "./pages/MembersPage";
 import "./App.css";
 import "./experience.css";
@@ -67,6 +68,10 @@ function PublicShell({ children }: { children: ReactNode }) {
 export default function App() {
   const location = useLocation();
   const isAdmin = location.pathname.startsWith("/admin");
+
+  if (location.pathname === "/live") {
+    return <LivePage />;
+  }
 
   if (isAdmin) {
     return (
