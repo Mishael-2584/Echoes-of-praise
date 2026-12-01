@@ -423,7 +423,7 @@ export const promoReels: PromoReel[] = [
   {
     id: "are-you-ready",
     title: "Nakuru, are you ready?",
-    caption: "The choir sends the invitation.",
+    caption: "The invitation the choir sent out.",
     src: "/media/promo/are-you-ready.mp4",
     poster: "/media/promo/are-you-ready.jpg",
     orientation: "landscape",
@@ -431,7 +431,7 @@ export const promoReels: PromoReel[] = [
   {
     id: "see-you-there",
     title: "See you there",
-    caption: "Friends of the ministry on why they're coming.",
+    caption: "Friends of the ministry on why they were coming.",
     src: "/media/promo/see-you-there.mp4",
     poster: "/media/promo/see-you-there.jpg",
     orientation: "landscape",
@@ -439,7 +439,7 @@ export const promoReels: PromoReel[] = [
   {
     id: "cenacle",
     title: "The Cenacle Ministry",
-    caption: "Our guests from Uganda join Praise Amplified.",
+    caption: "Our guests from Uganda who joined Praise Amplified.",
     src: "/media/promo/cenacle-praise-amplified.mp4",
     poster: "/media/promo/cenacle-praise-amplified.jpg",
     orientation: "portrait",
@@ -455,7 +455,7 @@ export const promoReels: PromoReel[] = [
   {
     id: "nov-29",
     title: "29 November 2026",
-    caption: "Save the date: Crater SDA Church, 2 PM.",
+    caption: "The teaser: Crater SDA Church, 2 PM.",
     src: "/media/promo/nov-29-teaser.mp4",
     poster: "/media/promo/nov-29-teaser.jpg",
     orientation: "landscape",
