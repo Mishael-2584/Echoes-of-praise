@@ -1830,6 +1830,10 @@
   color: var(--danger);
 }
 
+.status-msg.wait {
+  color: var(--mist);
+}
+
 /* —— About —— */
 .about-story {
   display: grid;

@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
 import type { ChoirEvent, TicketTier } from "../types";
 import { createTicketOrder, formatKes } from "../lib/api";
+import { isLiveCheckout, waitForMpesaResult } from "../lib/payments";
 
 type Props = {
   open: boolean;
@@ -22,7 +23,10 @@ const HEARD_ABOUT = [
 export function TicketCheckout({ open, onClose, event, tier }: Props) {
   const titleId = useId();
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(null);
+  const [status, setStatus] = useState<{
+    state: "ok" | "err" | "wait";
+    message: string;
+  } | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [form, setForm] = useState({
     buyer_name: "",
@@ -70,13 +74,23 @@ export function TicketCheckout({ open, onClose, event, tier }: Props) {
         },
         tier,
       );
-      setStatus({
-        ok: true,
-        message: `${result.paymentMessage} Confirmation: ${result.order.confirmation_code}`,
-      });
+      const code = `Confirmation: ${result.order.confirmation_code}`;
+      if (isLiveCheckout(result.checkoutRequestId)) {
+        setStatus({
+          state: "wait",
+          message: `Check your phone and enter your M-Pesa PIN. Waiting for M-Pesa to confirm… ${code}`,
+        });
+        const r = await waitForMpesaResult(result.checkoutRequestId);
+        setStatus({
+          state: r.status === "success" ? "ok" : r.status === "failed" ? "err" : "wait",
+          message: `${r.message} ${code}`,
+        });
+      } else {
+        setStatus({ state: "ok", message: `${result.paymentMessage} ${code}` });
+      }
     } catch (err) {
       setStatus({
-        ok: false,
+        state: "err",
         message: err instanceof Error ? err.message : "Checkout failed",
       });
     } finally {
@@ -237,7 +251,7 @@ export function TicketCheckout({ open, onClose, event, tier }: Props) {
           </button>
 
           {status && (
-            <p className={`status-msg ${status.ok ? "ok" : "err"}`} role="status">
+            <p className={`status-msg ${status.state}`} role="status" aria-live="polite">
               {status.message}
             </p>
           )}

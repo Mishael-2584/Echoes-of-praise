@@ -2,6 +2,7 @@ import { useEffect, useId, useState, type FormEvent } from "react";
 import type { Fundraiser } from "../types";
 import { PaymentDetails } from "./FundProgressSlide";
 import { createDonation, formatKes } from "../lib/api";
+import { isLiveCheckout, waitForMpesaResult } from "../lib/payments";
 
 type Props = {
   open: boolean;
@@ -15,7 +16,10 @@ export function DonateModal({ open, onClose, fundraiser }: Props) {
   const titleId = useId();
   const [amount, setAmount] = useState(1000);
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(null);
+  const [status, setStatus] = useState<{
+    state: "ok" | "err" | "wait";
+    message: string;
+  } | null>(null);
   const [form, setForm] = useState({
     donor_name: "",
     donor_email: "",
@@ -41,10 +45,22 @@ export function DonateModal({ open, onClose, fundraiser }: Props) {
         amount_kes: amount,
         ...form,
       });
-      setStatus({ ok: true, message: result.message });
+      if (isLiveCheckout(result.checkoutRequestId)) {
+        setStatus({
+          state: "wait",
+          message: "Check your phone and enter your M-Pesa PIN. Waiting for M-Pesa to confirm…",
+        });
+        const r = await waitForMpesaResult(result.checkoutRequestId);
+        setStatus({
+          state: r.status === "success" ? "ok" : r.status === "failed" ? "err" : "wait",
+          message: r.message,
+        });
+      } else {
+        setStatus({ state: "ok", message: result.message });
+      }
     } catch (err) {
       setStatus({
-        ok: false,
+        state: "err",
         message: err instanceof Error ? err.message : "Donation failed",
       });
     } finally {
@@ -135,7 +151,9 @@ export function DonateModal({ open, onClose, fundraiser }: Props) {
             {busy ? "Sending…" : `Give ${formatKes(amount)}`}
           </button>
           {status && (
-            <p className={`status-msg ${status.ok ? "ok" : "err"}`}>{status.message}</p>
+            <p className={`status-msg ${status.state}`} role="status" aria-live="polite">
+              {status.message}
+            </p>
           )}
         </form>
       </div>

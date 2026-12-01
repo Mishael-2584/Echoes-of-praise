@@ -387,7 +387,12 @@ function writeLocalOrders(orders: TicketOrder[]) {
 export async function createTicketOrder(
   input: TicketOrderInput,
   tier: TicketTier,
-): Promise<{ order: TicketOrder; paymentMessage: string; needsMpesa: boolean }> {
+): Promise<{
+  order: TicketOrder;
+  paymentMessage: string;
+  needsMpesa: boolean;
+  checkoutRequestId?: string;
+}> {
   const phone = normalizeKenyaPhone(input.buyer_phone);
   if (!phone) throw new Error("Enter a valid Kenyan phone number (07… / 01…).");
 
@@ -441,6 +446,7 @@ export async function createTicketOrder(
     ? "Complete M-Pesa payment on your phone to confirm your ticket."
     : `Free ticket confirmed. Code: ${order.confirmation_code}`;
 
+  let checkoutRequestId: string | undefined;
   if (needsMpesa) {
     const pay = await initiateMpesaPayment({
       phone,
@@ -450,6 +456,7 @@ export async function createTicketOrder(
       description: `Ticket ${tier.name}`.slice(0, 20),
     });
     paymentMessage = pay.message;
+    checkoutRequestId = pay.ok ? pay.checkoutRequestId : undefined;
     if (pay.ok && pay.checkoutRequestId && supabase) {
       await supabase
         .from("ticket_orders")
@@ -458,12 +465,12 @@ export async function createTicketOrder(
     }
   }
 
-  return { order, paymentMessage, needsMpesa };
+  return { order, paymentMessage, needsMpesa, checkoutRequestId };
 }
 
 export async function createDonation(
   input: DonationInput,
-): Promise<{ message: string }> {
+): Promise<{ message: string; checkoutRequestId?: string }> {
   const phone = normalizeKenyaPhone(input.donor_phone);
   if (!phone) throw new Error("Enter a valid Kenyan phone number.");
 
@@ -493,7 +500,8 @@ export async function createDonation(
       reference: `GIVE${String(data?.id || "").slice(0, 8)}`.toUpperCase(),
       description: "Choir donation",
     });
-    return { message: pay.message };
+    if (!pay.ok) throw new Error(pay.message);
+    return { message: pay.message, checkoutRequestId: pay.checkoutRequestId };
   }
 
   const pay = await initiateMpesaPayment({
@@ -503,7 +511,8 @@ export async function createDonation(
     reference: "GIVE-LOCAL",
     description: "Choir donation",
   });
-  return { message: pay.message };
+  if (!pay.ok) throw new Error(pay.message);
+  return { message: pay.message, checkoutRequestId: pay.checkoutRequestId };
 }
 
 export { readLocalOrders };

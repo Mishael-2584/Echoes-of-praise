@@ -40,3 +40,43 @@ export async function initiateMpesaPayment(payload: {
     };
   }
 }
+
+export type MpesaResult = { status: "success" | "failed" | "timeout"; message: string };
+
+/**
+ * Polls /api/mpesa-status until M-Pesa reports the result of an STK push.
+ * Gives up after `timeoutMs` (the prompt itself expires after about a minute).
+ */
+export async function waitForMpesaResult(
+  checkoutRequestId: string,
+  timeoutMs = 120_000,
+): Promise<MpesaResult> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, 3000));
+    try {
+      const res = await fetch(
+        `/api/mpesa-status?id=${encodeURIComponent(checkoutRequestId)}`,
+        { cache: "no-store" },
+      );
+      if (!res.ok) continue;
+      const data = (await res.json()) as { status?: string; message?: string };
+      if (data.status === "success" || data.status === "failed") {
+        return { status: data.status, message: data.message || "" };
+      }
+      if (data.status === "unknown") break;
+    } catch {
+      /* keep trying until the deadline */
+    }
+  }
+  return {
+    status: "timeout",
+    message:
+      "We haven't heard back from M-Pesa yet. Check your M-Pesa messages to see if the payment went through.",
+  };
+}
+
+/** True when the STK push really went to M-Pesa (not demo mode). */
+export function isLiveCheckout(id?: string): id is string {
+  return !!id && !id.startsWith("DEMO-");
+}
