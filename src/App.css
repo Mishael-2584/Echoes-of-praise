@@ -4603,3 +4603,89 @@
   border-radius: 6px;
   user-select: all;
 }
+
+/* —— Dialogs fit every screen ——
+   The dialog scrolls inside itself, so a tall form never runs off a short
+   laptop or phone screen, and the title and close button stay in view. */
+body:has(.modal-backdrop) {
+  overflow: hidden;
+}
+
+.modal-backdrop {
+  padding: clamp(0.5rem, 2vw, 1rem);
+}
+
+.modal {
+  --modal-pad: 1.85rem;
+  padding: var(--modal-pad);
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.modal header {
+  position: sticky;
+  top: calc(-1 * var(--modal-pad));
+  z-index: 2;
+  margin: calc(-1 * var(--modal-pad)) calc(-1 * var(--modal-pad)) 1.1rem;
+  padding: var(--modal-pad) var(--modal-pad) 0.9rem;
+  background: linear-gradient(180deg, #142820 75%, rgba(20, 40, 32, 0.94));
+  border-bottom: 1px solid var(--line);
+}
+
+.modal-close {
+  flex-shrink: 0;
+}
+
+.lightbox {
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.lightbox img {
+  max-height: min(70vh, calc(100dvh - 11rem));
+}
+
+/* Short laptop screens */
+@media (max-height: 760px) {
+  .modal {
+    --modal-pad: 1.25rem;
+  }
+
+  .modal header h3 {
+    font-size: 1.4rem;
+  }
+
+  .modal .form-field {
+    margin-bottom: 0.7rem;
+  }
+}
+
+/* Phones */
+@media (max-width: 520px) {
+  .modal-backdrop {
+    padding: 0.5rem;
+  }
+
+  .modal {
+    --modal-pad: 1.1rem;
+    max-height: calc(100vh - 1rem);
+    max-height: calc(100dvh - 1rem);
+  }
+
+  .modal header h3 {
+    font-size: 1.3rem;
+  }
+
+  .preset-amounts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .modal .pay-details strong {
+    font-size: 1.25rem;
+  }
+}
