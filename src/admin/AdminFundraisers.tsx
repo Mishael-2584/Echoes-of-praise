@@ -11,6 +11,7 @@ import {
   adminUploadImage,
   type KcbPayment,
   type StkLogEntry,
+  errorMessage,
 } from "../lib/adminApi";
 import { formatKes, formatPercent, fundBalance, progressPercent } from "../lib/api";
 import { seedFundraisers } from "../lib/seed";
@@ -112,7 +113,7 @@ export function AdminFundraisers() {
       setLiveStart("");
       await refreshLive();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not start live counting");
+      setError(errorMessage(err, "Could not start live counting"));
     } finally {
       setBusy(false);
     }
@@ -127,7 +128,7 @@ export function AdminFundraisers() {
       setMessage("Live counting stopped. The bar keeps its current total.");
       await refreshLive();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not stop live counting");
+      setError(errorMessage(err, "Could not stop live counting"));
     } finally {
       setBusy(false);
     }
@@ -146,7 +147,7 @@ export function AdminFundraisers() {
         if (row) setSlide(prefillSlide(row));
       })
       .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : "Could not load fundraisers");
+        setError(errorMessage(err, "Could not load fundraisers"));
       });
   }, []);
 
@@ -203,7 +204,7 @@ export function AdminFundraisers() {
       setEditing(null);
       await reload();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Save failed");
+      setError(errorMessage(err, "Save failed"));
     } finally {
       setBusy(false);
     }
@@ -224,7 +225,7 @@ export function AdminFundraisers() {
       setMessage(`“${title}” archived (soft delete — data kept).`);
       await reload();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Archive failed");
+      setError(errorMessage(err, "Archive failed"));
     } finally {
       setBusy(false);
     }
@@ -239,7 +240,7 @@ export function AdminFundraisers() {
       setTab("active");
       await reload();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Restore failed");
+      setError(errorMessage(err, "Restore failed"));
     } finally {
       setBusy(false);
     }
@@ -257,7 +258,7 @@ export function AdminFundraisers() {
       const row = next.find((item) => item.slug === "one-concert-2026");
       if (row) setSlide(prefillSlide({ ...row, ...slide, id: row.id }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Save failed");
+      setError(errorMessage(err, "Save failed"));
     } finally {
       setBusy(false);
     }

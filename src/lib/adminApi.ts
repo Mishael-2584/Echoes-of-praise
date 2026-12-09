@@ -337,6 +337,15 @@ export async function adminDeleteGalleryItem(id: string) {
   clearDataCache("gallery-albums");
 }
 
+/** Supabase errors are plain objects, not Error instances: read .message either way. */
+export function errorMessage(err: unknown, fallback: string): string {
+  if (err && typeof err === "object" && "message" in err) {
+    const m = (err as { message?: unknown }).message;
+    if (typeof m === "string" && m.trim()) return m;
+  }
+  return typeof err === "string" && err ? err : fallback;
+}
+
 export async function adminListFundraisers(): Promise<Fundraiser[]> {
   if (!supabase) return read(DEMO_FUNDS, seedFundraisers);
   const { data, error } = await supabase.from("fundraisers").select("*").order("created_at", {
@@ -425,7 +434,7 @@ export async function adminSaveFundraiser(
   try {
     await writeFund(payload);
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+    const message = errorMessage(err, "");
     const missingSlideColumn =
       /paybill|account_number|account_name|slide_kicker|slide_tagline|schema cache|column/i.test(
         message,
